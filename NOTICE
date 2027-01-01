@@ -1,0 +1,10 @@
+thsm
+Copyright 2026 The HomeSM authors
+
+This product is licensed under the GNU General Public License, version 3
+or, at your option, any later version (see LICENSE). Other libraries and
+projects included in it are under their own licences.
+
+The Thread protocol behaviour was studied in OpenThread and ot-br-posix
+(BSD-3-Clause, Copyright The OpenThread Authors); their licences are in
+third_party/licenses/.

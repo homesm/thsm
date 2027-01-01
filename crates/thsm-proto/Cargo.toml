@@ -1,0 +1,13 @@
+[package]
+name = "thsm-proto"
+description = "thsm: Thread wire formats (Spinel, 802.15.4, 6LoWPAN, IPv6, CoAP, TLVs), without I/O"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

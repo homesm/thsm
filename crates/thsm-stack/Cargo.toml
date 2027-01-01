@@ -1,0 +1,23 @@
+[package]
+name = "thsm-stack"
+description = "thsm: the Thread node (MAC, mesh, MLE, network data, MeshCoP, border routing), without I/O"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+thsm-proto.workspace = true
+aes.workspace = true
+ccm.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+serde.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tracing-subscriber.workspace = true

@@ -1,0 +1,17 @@
+[package]
+name = "thsm-crypto"
+description = "thsm: Thread's cryptography (AES-CCM*, key derivation, PSKc, EC-JPAKE, DTLS 1.2 with EC-JPAKE), without I/O"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes.workspace = true
+sha2.workspace = true
+p256.workspace = true
+getrandom.workspace = true
+
+[lints]
+workspace = true

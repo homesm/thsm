@@ -1,0 +1,127 @@
+[package]
+name = "thsm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-or-later"
+description = "Thread system manager: a Thread border router on an OpenThread radio co-processor"
+publish = false
+default-run = "thsm"
+
+[workspace]
+resolver = "3"
+members = ["crates/thsm-crypto", "crates/thsm-dns", "crates/thsm-proto", "crates/thsm-stack"]
+# Built as such but never linted or tested with the workspace: HomeSM's crates (homesm-kit/README.md)
+# and patched copies of dependencies.
+exclude = ["homesm-kit", "vendor/rumqttc"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-or-later"
+publish = false
+
+# Every direct dependency is listed in docs/dependencies.md with its reason. Versions follow
+# HomeSM's workspace where both use a crate, so the module build links one copy of each.
+[workspace.dependencies]
+thsm-crypto = { path = "crates/thsm-crypto" }
+thsm-dns = { path = "crates/thsm-dns" }
+thsm-proto = { path = "crates/thsm-proto" }
+thsm-stack = { path = "crates/thsm-stack" }
+tokio = { version = "1.54", default-features = false, features = ["rt", "macros", "net", "io-util", "sync", "time", "signal", "fs", "process"] }
+tokio-serial = { version = "5.5", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std", "ansi", "env-filter"] }
+aes = { version = "0.9", default-features = false }
+ccm = { version = "0.6", default-features = false }
+hmac = { version = "0.13", default-features = false }
+sha2 = { version = "0.11", default-features = false }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdsa", "std"] }
+getrandom = "0.4"
+socket2 = { version = "0.6.5", features = ["all"] }
+nix = { version = "0.31", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+await_holding_lock = "deny"
+
+[lints]
+workspace = true
+
+[features]
+default = ["ui", "mqtt"]
+# The web UI, served from the program (ui/dist built in by build.rs-free include).
+ui = []
+mqtt = ["dep:rumqttc"]
+# MQTT over TLS (`mqtts://`): rustls on ring, as HomeSM uses it.
+mqtt-tls = ["mqtt", "rumqttc/use-rustls-no-provider", "dep:rustls"]
+# The `module` role: thsm as HomeSM's Thread module (docs/homesm-module.md). HomeSM's
+# crates are the copies in homesm-kit/ (its README.md).
+homesm-module = ["dep:homesm-modkit", "dep:homesm-protocol", "dep:homesm-base"]
+# Radio addresses that start a program (`spawn://`, OpenThread's simulated RCP). For the tests
+# against simulated nodes (docs/testing.md) only: the web API takes radio addresses.
+simulated-radio = []
+
+[dependencies]
+thsm-crypto.workspace = true
+thsm-dns.workspace = true
+thsm-proto.workspace = true
+thsm-stack.workspace = true
+tokio.workspace = true
+tokio-serial.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+getrandom.workspace = true
+socket2.workspace = true
+sha2.workspace = true
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "ws", "tokio", "query"] }
+toml = { version = "0.9", default-features = false, features = ["parse", "serde", "display"] }
+argon2 = { version = "0.6", default-features = false, features = ["alloc"] }
+rumqttc = { version = "0.25", default-features = false, optional = true }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+homesm-modkit = { path = "homesm-kit/crates/homesm-modkit", optional = true }
+homesm-protocol = { path = "homesm-kit/crates/homesm-protocol", optional = true }
+homesm-base = { path = "homesm-kit/crates/homesm-base", optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nix = { workspace = true, features = ["net", "socket", "uio", "fs", "user", "resource", "hostname"] }
+# The Thread interface: a tun device (Linux only).
+tokio-tun = "1.0"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1.54", features = ["test-util", "rt-multi-thread"] }
+
+# rumqttc without the superseded rustls-webpki 0.102 (vendor/rumqttc/PROVENANCE.md).
+[patch.crates-io]
+rumqttc = { path = "vendor/rumqttc" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# Size-optimised: on an SMHUB the resident code is also what stays in memory.
+[profile.module]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
